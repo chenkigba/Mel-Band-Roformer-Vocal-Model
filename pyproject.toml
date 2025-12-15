@@ -22,6 +22,7 @@ dependencies = [
     "tqdm",
     "einops",
     "rotary-embedding-torch",
+    "beartype",
 ]
 
 [project.urls]
