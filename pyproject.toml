@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mel-band-roformer"
+version = "0.2.0"
+description = "Mel-Band-Roformer Vocal Model for audio source separation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Kimberley Jensen" },
+    { name = "chenkigba" },
+]
+dependencies = [
+    "torch",
+    "numpy",
+    "soundfile",
+    "ml_collections",
+    "pyyaml",
+    "tqdm",
+    "einops",
+    "rotary-embedding-torch",
+]
+
+[project.urls]
+Homepage = "https://github.com/chenkigba/Mel-Band-Roformer-Vocal-Model"
+Repository = "https://github.com/chenkigba/Mel-Band-Roformer-Vocal-Model"
+
+[tool.setuptools]
+packages = ["mel_band_roformer", "mel_band_roformer.models", "mel_band_roformer.models.mel_band_roformer"]
+
+[tool.setuptools.package-dir]
+mel_band_roformer = "."
+"mel_band_roformer.models" = "models"
+"mel_band_roformer.models.mel_band_roformer" = "models/mel_band_roformer"
+
+[tool.setuptools.package-data]
+mel_band_roformer = ["configs/*.yaml"]
