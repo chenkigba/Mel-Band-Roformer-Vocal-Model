@@ -46,9 +46,12 @@ def _load_setup_impl(model_path: str, config_path: str):
     if torch.cuda.is_available():
         device_ids = 0
         device = torch.device(f"cuda:{device_ids}")
+    elif torch.backends.mps.is_available():
+        device = torch.device("mps")
+        print("Using MPS (Apple Silicon GPU) for inference.")
     else:
         device = torch.device("cpu")
-        print("CUDA is not available. Run inference on CPU. It will be very slow...")
+        print("CUDA/MPS is not available. Run inference on CPU. It will be very slow...")
 
     model = get_model_from_config("mel_band_roformer", config)
     if model is None:
@@ -123,7 +126,9 @@ def process_audio_file(
         original_mono = True
         mix = np.stack([mix, mix], axis=-1)
 
-    mixture = torch.from_numpy(mix.T).float().pin_memory()
+    mixture = torch.from_numpy(mix.T).float()
+    if torch.cuda.is_available():
+        mixture = mixture.pin_memory()
 
     if first_chunk_time is not None:
         total_length = mixture.shape[1]
@@ -241,7 +246,9 @@ def process_from_memory(
         raise ValueError(f"仅支持 1 或 2 声道输入（收到 C={C}）")
 
     # 模型期望 [C, T]
-    mixture = x.to(torch.float32).contiguous().pin_memory()
+    mixture = x.to(torch.float32).contiguous()
+    if torch.cuda.is_available():
+        mixture = mixture.pin_memory()
 
     if first_chunk_time is not None:
         total_length = mixture.shape[1]
@@ -346,7 +353,9 @@ def process_from_memory_to_tensor(
     else:
         raise ValueError(f"仅支持 1 或 2 声道输入（收到 C={C}）")
 
-    mixture = x_for_model.to(torch.float32).contiguous().pin_memory()
+    mixture = x_for_model.to(torch.float32).contiguous()
+    if torch.cuda.is_available():
+        mixture = mixture.pin_memory()
 
     # 执行分离（demix_track 返回 numpy 数组）
     res, _ = demix_track(config, model, mixture, device, None)
